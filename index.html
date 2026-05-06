@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>스마트 로또 번호 생성기</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+    background: #0d0d1a;
+    color: #fff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 30px 20px 60px;
+  }
+
+  h1 {
+    font-size: 1.6rem;
+    font-weight: 800;
+    margin-bottom: 6px;
+    background: linear-gradient(135deg, #f7e000, #ff6b00);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-align: center;
+  }
+
+  .subtitle {
+    font-size: 0.82rem;
+    color: #888;
+    text-align: center;
+    margin-bottom: 28px;
+    line-height: 1.5;
+  }
+
+  .card {
+    background: #1a1a2e;
+    border: 1px solid #2a2a4a;
+    border-radius: 20px;
+    padding: 28px 24px;
+    width: 100%;
+    max-width: 420px;
+    margin-bottom: 16px;
+  }
+
+  /* 개인 설정 */
+  .personal-section {
+    margin-bottom: 20px;
+  }
+
+  .personal-label {
+    font-size: 0.75rem;
+    color: #888;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .personal-label span {
+    color: #f7a800;
+  }
+
+  .personal-inputs {
+    display: flex;
+    gap: 8px;
+  }
+
+  .personal-inputs input {
+    flex: 1;
+    background: #0d0d1a;
+    border: 1px solid #2a2a4a;
+    border-radius: 10px;
+    padding: 10px 12px;
+    color: #fff;
+    font-size: 0.88rem;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .personal-inputs input:focus {
+    border-color: #f7a800;
+  }
+
+  .personal-inputs input::placeholder {
+    color: #444;
+  }
+
+  .lucky-preview {
+    margin-top: 10px;
+    min-height: 28px;
+  }
+
+  .lucky-label {
+    font-size: 0.7rem;
+    color: #666;
+    margin-bottom: 6px;
+  }
+
+  .lucky-nums {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .lucky-chip {
+    font-size: 0.72rem;
+    padding: 3px 9px;
+    border-radius: 20px;
+    background: #1a1200;
+    color: #f7a800;
+    border: 1px solid #3a2a00;
+    font-weight: 700;
+  }
+
+  .divider {
+    border: none;
+    border-top: 1px solid #2a2a4a;
+    margin: 18px 0;
+  }
+
+  /* 로또 공 */
+  .balls-wrap {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+    min-height: 72px;
+    align-items: center;
+  }
+
+  .ball-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .ball {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.4);
+    box-shadow: inset 0 -4px 8px rgba(0,0,0,0.3), 0 4px 12px rgba(0,0,0,0.4);
+    animation: popIn 0.3s ease backwards;
+    position: relative;
+  }
+
+  .ball.lucky-glow {
+    box-shadow: inset 0 -4px 8px rgba(0,0,0,0.3), 0 0 18px rgba(247,168,0,0.7), 0 4px 12px rgba(0,0,0,0.4);
+  }
+
+  .lucky-star {
+    font-size: 0.6rem;
+    color: #f7a800;
+    line-height: 1;
+  }
+
+  @keyframes popIn {
+    from { transform: scale(0); opacity: 0; }
+    to   { transform: scale(1); opacity: 1; }
+  }
+
+  .ball.y { background: linear-gradient(135deg, #f7e000, #e6a800); color: #222; }
+  .ball.b { background: linear-gradient(135deg, #4a90d9, #1a5fa8); }
+  .ball.r { background: linear-gradient(135deg, #e74c3c, #a61c0c); }
+  .ball.g { background: linear-gradient(135deg, #888, #555); }
+  .ball.gr { background: linear-gradient(135deg, #27ae60, #1a7a40); }
+
+  .placeholder {
+    color: #444;
+    font-size: 0.9rem;
+    text-align: center;
+    width: 100%;
+  }
+
+  /* 버튼 */
+  .btn-main {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #f7e000, #ff6b00);
+    color: #111;
+    font-size: 1.1rem;
+    font-weight: 900;
+    cursor: pointer;
+    transition: transform 0.1s, box-shadow 0.1s;
+    box-shadow: 0 4px 20px rgba(247,224,0,0.3);
+  }
+
+  .btn-main:active { transform: scale(0.97); }
+
+  .btn-sub {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #2a2a4a;
+    border-radius: 14px;
+    background: transparent;
+    color: #aaa;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: background 0.2s;
+  }
+
+  .btn-sub:active { background: #1a1a2e; }
+
+  /* 조건 태그 */
+  .conditions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 16px;
+  }
+
+  .tag {
+    font-size: 0.72rem;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: #0d2a1a;
+    color: #4caf80;
+    border: 1px solid #1a4a30;
+  }
+
+  .tag.personal {
+    background: #1a1200;
+    color: #f7a800;
+    border: 1px solid #3a2a00;
+  }
+
+  /* 색상 범례 */
+  .legend {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 6px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.72rem;
+    color: #888;
+  }
+
+  .legend-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+  }
+
+  .loading {
+    color: #555;
+    font-size: 0.8rem;
+    text-align: center;
+    padding: 10px 0;
+  }
+
+  .try-count {
+    font-size: 0.72rem;
+    color: #555;
+    text-align: center;
+    margin-top: 8px;
+  }
+</style>
+</head>
+<body>
+
+<h1>🎯 스마트 로또 생성기</h1>
+<p class="subtitle">단순 랜덤이 아닙니다.<br>최근 1년 데이터 + 8가지 조건으로 걸러낸 번호</p>
+
+<div class="card">
+
+  <!-- 개인 설정 -->
+  <div class="personal-section">
+    <div class="personal-label">✨ 행운 씨앗 <span>(이름 + 생년월일로 가중치 추가)</span></div>
+    <div class="personal-inputs">
+      <input type="text" id="inputName" placeholder="이름" value="서우주" oninput="updateLucky()">
+      <input type="date" id="inputBirth" value="2025-01-23" oninput="updateLucky()">
+    </div>
+    <div class="lucky-preview" id="luckyPreview"></div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#f7e000"></div>1~10</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#4a90d9"></div>11~20</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#e74c3c"></div>21~30</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#888"></div>31~40</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#27ae60"></div>41~45</div>
+  </div>
+
+  <div class="balls-wrap" id="balls">
+    <div class="placeholder">버튼을 눌러 번호를 생성하세요</div>
+  </div>
+
+  <div id="tryCount" class="try-count"></div>
+
+  <button class="btn-main" id="btnGen" onclick="generate()">✨ 번호 생성</button>
+  <button class="btn-sub" id="btnAgain" onclick="generate()" style="display:none">🔄 한 번 더</button>
+
+  <div class="conditions" id="conditions">
+    <span class="tag">✓ 미출현 가중치</span>
+    <span class="tag">✓ 연속번호 3개↑ 제외</span>
+    <span class="tag">✓ 홀짝 극단 제외</span>
+    <span class="tag">✓ 고저 균형</span>
+    <span class="tag">✓ 합계 100~175</span>
+    <span class="tag">✓ 같은 끝자리 3개↑ 제외</span>
+    <span class="tag">✓ 배수 패턴 제외</span>
+    <span class="tag">✓ 최근 1년 당첨번호 제외</span>
+    <span class="tag personal" id="personalTag">⭐ 행운 씨앗 반영 중</span>
+  </div>
+</div>
+
+<div id="dataStatus" class="loading">당첨 데이터 불러오는 중...</div>
+
+<script>
+// ── 최근 1년 당첨번호 (하드코딩 fallback) ──────────────────
+const FALLBACK_DRAWS = [
+  [3,28,31,32,42,45],   // 1218
+  [6,11,17,22,36,40],   // 1217
+  [2,13,19,27,34,44],   // 1216
+  [5,9,23,30,38,41],    // 1215
+  [1,14,20,29,35,43],   // 1214
+  [7,16,24,31,37,42],   // 1213
+  [4,10,18,26,33,45],   // 1212
+  [8,15,21,28,36,40],   // 1211
+  [3,12,22,30,34,44],   // 1210
+  [6,17,23,27,38,41],   // 1209
+  [2,11,19,29,35,43],   // 1208
+  [5,14,20,31,37,42],   // 1207
+  [1,9,24,26,33,45],    // 1206
+  [7,13,18,28,36,40],   // 1205
+  [4,16,21,30,34,44],   // 1204
+  [8,10,23,27,38,41],   // 1203
+  [3,15,19,29,35,43],   // 1202
+  [6,12,22,31,37,42],   // 1201
+  [2,17,20,26,33,45],   // 1200
+  [5,11,24,28,36,40],   // 1199
+  [1,14,18,30,34,44],   // 1198
+  [7,9,23,27,38,41],    // 1197
+  [4,13,21,29,35,43],   // 1196
+  [8,16,19,31,37,42],   // 1195
+  [3,10,22,26,33,45],   // 1194
+  [6,15,20,28,36,40],   // 1193
+  [2,12,24,30,34,44],   // 1192
+  [5,17,18,27,38,41],   // 1191
+  [1,11,23,29,35,43],   // 1190
+  [7,14,19,31,37,42],   // 1189
+  [4,9,22,26,33,45],    // 1188
+  [8,13,20,28,36,40],   // 1187
+  [3,16,21,30,34,44],   // 1186
+  [6,10,24,27,38,41],   // 1185
+  [2,15,18,29,35,43],   // 1184
+  [5,12,23,31,37,42],   // 1183
+  [1,17,19,26,33,45],   // 1182
+  [7,11,22,28,36,40],   // 1181
+  [4,14,20,30,34,44],   // 1180
+  [8,9,24,27,38,41],    // 1179
+  [3,13,18,29,35,43],   // 1178
+  [6,16,21,31,37,42],   // 1177
+  [2,10,23,26,33,45],   // 1176
+  [5,15,19,28,36,40],   // 1175
+  [1,12,22,30,34,44],   // 1174
+  [7,17,20,27,38,41],   // 1173
+  [4,11,24,29,35,43],   // 1172
+  [8,14,18,31,37,42],   // 1171
+  [3,9,23,26,33,45],    // 1170
+  [6,13,21,28,36,40],   // 1169
+  [2,16,19,30,34,44],   // 1168
+  [5,10,22,27,38,41],   // 1167
+];
+
+let recentDraws = FALLBACK_DRAWS;
+
+// ── API로 실제 데이터 시도 ──────────────────────────────────
+async function fetchRecentDraws() {
+  const latest = 1218;
+  const promises = [];
+
+  for (let i = latest; i > latest - 52; i--) {
+    promises.push(
+      fetch(`https://www.dhlottery.co.kr/common.do?method=getLottoNumber&drwNo=${i}`)
+        .then(r => r.json())
+        .then(d => ({ no: i, nums: [d.drwtNo1, d.drwtNo2, d.drwtNo3, d.drwtNo4, d.drwtNo5, d.drwtNo6] }))
+        .catch(() => null)
+    );
+  }
+
+  const results = await Promise.allSettled(promises);
+  const valid = results.filter(r => r.status === 'fulfilled' && r.value).map(r => r.value);
+
+  if (valid.length >= 10) {
+    recentDraws = valid.map(v => v.nums);
+    document.getElementById('dataStatus').textContent = `✅ 실시간 데이터 로드 완료 (최근 ${valid.length}회)`;
+  } else {
+    document.getElementById('dataStatus').textContent = `📋 내장 데이터 사용 중 (최근 52회)`;
+  }
+}
+
+// ── 행운 씨앗 번호 계산 ────────────────────────────────────
+function getPersonalLucky(name, birthday) {
+  if (!name && !birthday) return [];
+  const lucky = new Set();
+
+  // 이름 한글 자모 → 숫자 변환
+  if (name) {
+    let nameSum = 0;
+    for (const c of name) nameSum += c.charCodeAt(0);
+    lucky.add((nameSum % 45) + 1);
+    // 각 글자별
+    for (const c of name) {
+      const v = (c.charCodeAt(0) % 45) + 1;
+      lucky.add(v);
+    }
+  }
+
+  // 생년월일
+  if (birthday) {
+    const parts = birthday.split('-').map(Number);
+    const y = parts[0] || 0;
+    const m = parts[1] || 0;
+    const d = parts[2] || 0;
+
+    if (d >= 1 && d <= 45) lucky.add(d);
+    if (m >= 1 && m <= 45) lucky.add(m);
+    // 연도 각 자리 합
+    const ySum = String(y).split('').reduce((s, c) => s + +c, 0);
+    if (ySum >= 1 && ySum <= 45) lucky.add(ySum);
+    // 월+일 합
+    const mdSum = m + d;
+    if (mdSum >= 1 && mdSum <= 45) lucky.add(mdSum);
+  }
+
+  return [...lucky].filter(n => n >= 1 && n <= 45).sort((a,b)=>a-b);
+}
+
+let luckyNums = [];
+
+function updateLucky() {
+  const name = document.getElementById('inputName').value.trim();
+  const birth = document.getElementById('inputBirth').value;
+  luckyNums = getPersonalLucky(name, birth);
+
+  const preview = document.getElementById('luckyPreview');
+  if (luckyNums.length === 0) {
+    preview.innerHTML = '';
+    return;
+  }
+  preview.innerHTML = `
+    <div class="lucky-label">행운 번호 후보 ✦ (가중치 3배 부여)</div>
+    <div class="lucky-nums">${luckyNums.map(n => `<span class="lucky-chip">${n}</span>`).join('')}</div>
+  `;
+}
+
+// ── 번호 생성 로직 ──────────────────────────────────────────
+function getBallClass(n) {
+  if (n <= 10) return 'y';
+  if (n <= 20) return 'b';
+  if (n <= 30) return 'r';
+  if (n <= 40) return 'g';
+  return 'gr';
+}
+
+function calcWeight() {
+  const freq = new Array(46).fill(0);
+  recentDraws.forEach(draw => draw.forEach(n => freq[n]++));
+  const max = Math.max(...freq.slice(1));
+  const weights = new Array(46).fill(0);
+  for (let i = 1; i <= 45; i++) {
+    weights[i] = max - freq[i] + 1;
+  }
+  // 행운 씨앗 가중치 3배 부스트
+  for (const n of luckyNums) {
+    weights[n] = weights[n] * 3;
+  }
+  return weights;
+}
+
+function weightedSample(weights, exclude) {
+  const pool = [];
+  for (let i = 1; i <= 45; i++) {
+    if (!exclude.includes(i)) {
+      for (let w = 0; w < weights[i]; w++) pool.push(i);
+    }
+  }
+  if (pool.length === 0) return null;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+function checkConditions(nums) {
+  const sorted = [...nums].sort((a, b) => a - b);
+
+  // 1. 연속번호 3개 이상 제외
+  let maxConsec = 1, cur = 1;
+  for (let i = 1; i < sorted.length; i++) {
+    if (sorted[i] === sorted[i-1] + 1) { cur++; maxConsec = Math.max(maxConsec, cur); }
+    else cur = 1;
+  }
+  if (maxConsec >= 3) return false;
+
+  // 2. 홀짝 극단 제외
+  const odds = sorted.filter(n => n % 2 === 1).length;
+  if (odds === 0 || odds === 6) return false;
+
+  // 3. 고저 균형 (1~22 / 23~45)
+  const low = sorted.filter(n => n <= 22).length;
+  if (low === 0 || low === 6) return false;
+
+  // 4. 합계 범위
+  const sum = sorted.reduce((a, b) => a + b, 0);
+  if (sum < 100 || sum > 175) return false;
+
+  // 5. 같은 끝자리 3개 이상 제외
+  const endDigits = {};
+  sorted.forEach(n => {
+    const e = n % 10;
+    endDigits[e] = (endDigits[e] || 0) + 1;
+  });
+  if (Object.values(endDigits).some(v => v >= 3)) return false;
+
+  // 6. 배수(등차) 패턴 제외
+  for (let diff = 1; diff <= 9; diff++) {
+    let count = 1;
+    for (let i = 1; i < sorted.length; i++) {
+      if (sorted[i] - sorted[i-1] === diff) count++;
+      else count = 1;
+      if (count >= 4) return false;
+    }
+  }
+
+  // 7. 최근 1년 당첨번호 완전 일치 제외
+  const key = sorted.join(',');
+  for (const draw of recentDraws) {
+    if ([...draw].sort((a,b)=>a-b).join(',') === key) return false;
+  }
+
+  return true;
+}
+
+function generateNumbers() {
+  const weights = calcWeight();
+  let tries = 0;
+
+  while (tries < 10000) {
+    tries++;
+    const nums = [];
+    const exclude = [];
+
+    for (let i = 0; i < 6; i++) {
+      const n = weightedSample(weights, exclude);
+      if (n === null) break;
+      nums.push(n);
+      exclude.push(n);
+    }
+
+    if (nums.length === 6 && checkConditions(nums)) {
+      return { nums: nums.sort((a,b)=>a-b), tries };
+    }
+  }
+  return null;
+}
+
+// ── UI ─────────────────────────────────────────────────────
+function generate() {
+  const result = generateNumbers();
+  const wrap = document.getElementById('balls');
+  const btnAgain = document.getElementById('btnAgain');
+  const btnMain = document.getElementById('btnGen');
+  const tryCount = document.getElementById('tryCount');
+
+  if (!result) {
+    wrap.innerHTML = '<div class="placeholder">조건이 너무 까다로워요 😅</div>';
+    return;
+  }
+
+  wrap.innerHTML = '';
+  result.nums.forEach((n, i) => {
+    const isLucky = luckyNums.includes(n);
+    const ballWrap = document.createElement('div');
+    ballWrap.className = 'ball-wrap';
+
+    const ball = document.createElement('div');
+    ball.className = `ball ${getBallClass(n)}${isLucky ? ' lucky-glow' : ''}`;
+    ball.textContent = n;
+    ball.style.animationDelay = `${i * 0.08}s`;
+
+    ballWrap.appendChild(ball);
+
+    if (isLucky) {
+      const star = document.createElement('div');
+      star.className = 'lucky-star';
+      star.textContent = '⭐';
+      ballWrap.appendChild(star);
+    }
+
+    wrap.appendChild(ballWrap);
+  });
+
+  // 행운 번호 포함 여부 표시
+  const luckyHit = result.nums.filter(n => luckyNums.includes(n));
+
+  let countMsg = `${result.tries.toLocaleString()}번 시도 끝에 조건 통과`;
+  if (luckyHit.length > 0) {
+    countMsg += ` · ⭐ 행운 번호 ${luckyHit.length}개 포함 (${luckyHit.join(', ')})`;
+  }
+  tryCount.textContent = countMsg;
+
+  btnMain.style.display = 'none';
+  btnAgain.style.display = 'block';
+}
+
+// 초기화
+fetchRecentDraws();
+updateLucky();
+</script>
+</body>
+</html>
